@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera', 'microphone'] });
 const page = await ctx.newPage();
 const errors = [];
@@ -26,7 +26,7 @@ const feed = async (plan, t0) => page.evaluate(([plan, t0]) => {
 const hold = (d, a) => ({ dur: d, hold: true, from: { left: a, right: a }, to: { left: a, right: a } });
 const rep = (s, f, out = 1, back = 1.3) => [{ dur: out, from: { left: s, right: s }, to: { left: f, right: f } }, { dur: back, from: { left: f, right: f }, to: { left: s, right: s } }, hold(0.3, s)];
 let t = 100000;
-t = await feed([hold(1.5, 150)], t);
+t = await feed([hold(3.5, 150)], t);
 check(await page.evaluate(() => Spotter.W.mode) === 'calibrate', 'position check passes and asks for warm-up reps');
 t = await feed([...rep(150, 70, 2, 2), ...rep(150, 70, 2, 2), hold(0.5, 150)], t);
 const cal = await page.evaluate(() => Spotter.DB.calib.curl);
@@ -56,3 +56,4 @@ await page.reload({ waitUntil: 'networkidle' });
 check(await page.evaluate(() => Spotter.DB.sessions.length === 1 && !!Spotter.DB.calib.curl), 'history and learned range survive a reload');
 console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'NO ERRORS');
 await browser.close();
+if (errors.length) process.exitCode = 1;

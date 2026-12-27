@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 const base = process.env.GYMOS_URL || 'http://127.0.0.1:8765/';
 const shots = (process.env.SHOTS || './shots/');
-const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera', 'microphone'] });
 const page = await ctx.newPage();
 const errors = [];
@@ -41,13 +41,14 @@ try {
   await page.waitForFunction(() => Spotter.W.mode === 'check', null, { timeout: 90000 });
   await page.waitForTimeout(2500);
   console.log('camera path OK, mode', await page.evaluate(() => Spotter.W.mode));
-} catch (e) { console.log('camera path FAILED', e.message, await page.evaluate(() => document.getElementById('loading-t').textContent)); }
+} catch (e) { errors.push('Camera path failed'); console.log('camera path FAILED', e.message, await page.evaluate(() => document.getElementById('loading-t').textContent)); }
 await page.screenshot({ path: shots + '40-check.png' });
 await page.click('#live-close'); await page.waitForTimeout(300);
-await page.click('[data-go="home"]').catch(()=>{}); await page.waitForTimeout(200);
+await page.click('#setup [data-go="home"]').catch(()=>{}); await page.waitForTimeout(200);
 await page.evaluate(() => Spotter.show('settings')); await page.waitForTimeout(300);
 await page.screenshot({ path: shots + '50-settings.png' });
 await page.evaluate(() => Spotter.show('history')); await page.waitForTimeout(300);
 await page.screenshot({ path: shots + '51-history.png' });
 console.log('ERRORS:', errors.length ? errors.join('\n') : 'none');
 await browser.close();
+if (errors.length) process.exitCode = 1;

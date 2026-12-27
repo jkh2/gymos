@@ -114,7 +114,7 @@
       limb: 'leg', inc: { lb: 10, kg: 5 }, dflt: { lb: 60, kg: 25 },
       setup: 'Phone beside the machine at seat height, side-on.' }
   ];
-  var BY_ID = {};
+  var BY_ID = Object.create(null);
   EXERCISES.forEach(function (e) { BY_ID[e.id] = e; });
 
   // Progress thresholds, as a fraction of the calibrated range of motion
@@ -551,23 +551,25 @@
   // PROGRESSION — what to lift next time
   // sets: [{reps, failed, maxLoss, stalls}], prev: the session before (same exercise) or null
   // ───────────────────────────────────────────────────────────────
-  function recommend(ex, unit, weight, targetReps, sets, prev, fatigue) {
+  function recommend(ex, unit, weight, targetReps, sets, prev, fatigue, plannedSets) {
+    if (sets.length < plannedSets) {
+      return { weight: weight, delta: 0, note: 'Workout ended early. No increase suggested.' };
+    }
     var inc = ex.inc[unit] || 0;
     var stop = fatigue ? fatigue.stop : 0.45;
     if (ex.bodyweight || !inc) {
-      var all = sets.length && sets.every(function (s) { return s.reps >= targetReps; });
+      var all = sets.length && sets.every(function (s) { return s.reps >= targetReps && !s.failed; });
       return { weight: weight, delta: 0, note: all ? 'Every set hit target. Add a rep or two next time.' : 'Repeat this next time.' };
     }
     if (!sets.length) return { weight: weight, delta: 0, note: 'No sets logged.' };
     var hitAll = sets.every(function (s) { return s.reps >= targetReps && !s.failed; });
-    var last = sets[sets.length - 1];
-    var grind = last.maxLoss >= stop || last.stalls > 0;
+    var grind = sets.some(function (s) { return s.maxLoss >= stop || s.stalls > 0; });
     var missedBig = sets.filter(function (s) { return s.reps <= targetReps - 2 || s.failed; }).length;
-    if (hitAll && !grind) return { weight: weight + inc, delta: inc, note: 'Every set hit target with speed to spare. Go up.' };
-    if (hitAll && grind) return { weight: weight, delta: 0, note: 'Target hit, but the last set was a grind. Repeat it and own it.' };
+    if (hitAll && !grind && weight + inc <= 1500) return { weight: weight + inc, delta: inc, note: 'All planned sets reached the target without a slowdown alert.' };
+    if (hitAll && grind) return { weight: weight, delta: 0, note: 'Target hit, but a set slowed or stalled. Repeat this weight.' };
     if (missedBig >= 2 && prev && prev.weight === weight && prev.missedBig >= 2) {
       var dl = Math.max(inc, Math.round(weight * 0.1 / inc) * inc);
-      return { weight: Math.max(0, weight - dl), delta: -dl, note: 'Two tough sessions at this weight. Drop back and build up again.' };
+      return { weight: Math.max(0, weight - dl), delta: -Math.min(weight, dl), note: 'Two tough sessions at this weight. Drop back and build up again.' };
     }
     return { weight: weight, delta: 0, note: 'Stay here until every set hits target.' };
   }

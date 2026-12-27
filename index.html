@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sentinel Spotter — the spotter in your phone</title>
 <meta name="description" content="Sentinel Spotter watches your set through your phone camera, counts every rep out loud, catches lagging sides and tells you when the bar is slowing down. Free, private, no account.">
-<meta name="theme-color" content="#1E2227">
+<meta name="theme-color" content="#101718">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,17 +21,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Big+Shoulders+Display:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --iron: #1E2227;
-    --iron2: #262B31;
-    --iron3: #323941;
+    --iron: #101718;
+    --iron2: #1a2425;
+    --iron3: #314041;
     --line: rgba(238, 234, 226, 0.12);
-    --chalk: #EEEAE2;
-    --chalk2: #A9AFB6;
-    --chalk3: #6E767F;
+    --chalk: #f2f5ef;
+    --chalk2: #bbcac7;
+    --chalk3: #a1b1af;
     --green: #3FAE5A;
     --yellow: #F2C230;
     --red: #E0393E;
-    --blue: #3D7BD9;
+    --blue: #7dc4ff;
     --display: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', sans-serif;
     --ui: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --safe-t: env(safe-area-inset-top, 0px);
@@ -130,7 +130,7 @@
   #live { background: #000; }
   #stage { position: absolute; inset: 0; overflow: hidden; }
   #stage.mirror #video, #stage.mirror #overlay { transform: scaleX(-1); }
-  #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
   #edge { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 transparent; transition: box-shadow .5s ease-out; }
   #edge.flash-green { box-shadow: inset 0 0 0 10px var(--green), inset 0 0 70px rgba(63,174,90,.45); transition: none; }
@@ -301,6 +301,7 @@
     #qr-card { position: fixed; left: 0; top: 0; width: 100%; border: 2px solid #111; }
   }
 </style>
+<link rel="stylesheet" href="training.css">
 </head>
 <body>
 <div id="app">
@@ -309,23 +310,54 @@
   <section id="home" class="screen active" aria-label="Home">
     <div class="scroll">
       <div class="top">
-        <div class="wordmark"><span class="wm-top">Sentinel</span>Spotter</div>
+        <div class="brand"><img src="icons/icon-192.png" width="44" height="44" alt=""><div class="wordmark"><span class="wm-top">Sentinel</span>Spotter</div></div>
         <div style="display:flex">
           <button class="icon-btn" data-go="history" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></button>
           <button class="icon-btn" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
         </div>
       </div>
-      <p class="lede">Prop your phone and lift. It counts every rep out loud, catches a lagging side, and tells you when the bar starts slowing down.</p>
-      <button class="demo-strip" id="demo-btn">
-        <span class="play"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg></span>
-        <span><b>Watch it work</b><span>A 40-second demo set. No camera needed.</span></span>
-      </button>
+      <div class="focus">
+        <div class="eyebrow" id="focus-label">Training plan</div>
+        <h1 id="focus-title">Build a routine</h1>
+        <p id="focus-detail">Choose your exercises and move through them in order.</p>
+        <button id="focus-go" class="btn btn-chalk">Create routine</button>
+      </div>
+      <div class="shortcuts">
+        <button id="routines-btn"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>My routines</button>
+        <button id="demo-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>40s demo</button>
+      </div>
+      <div class="library-title"><h2 class="h2">Exercises</h2><span class="muted small" id="ex-total"></span></div>
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+        <input id="find-ex" aria-label="Search exercises" type="search" placeholder="Search by lift or muscle group">
+      </label>
+      <div id="groups" class="chips"></div>
       <div id="ex-list"></div>
       <div class="home-foot">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>
         <span>Your camera feed is processed on this phone and never uploaded. History stays on this device. No account.</span>
       </div>
     </div>
+  </section>
+
+  <section id="routines" class="screen" aria-label="Routines">
+    <div class="sheet-head">
+      <button class="icon-btn" id="routine-back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 class="h2" id="routine-heading"></h2>
+    </div>
+    <div id="routine-body" class="sheet-body"></div>
+    <div id="routine-actions"></div>
+  </section>
+
+  <section id="manual" class="screen" aria-label="Log without camera">
+    <div class="sheet-head"><button class="icon-btn" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 class="h2">Log without camera</h2>
+    </div>
+    <form class="sheet-body" id="manual-form">
+      <p id="manual-title"></p>
+      <p class="small muted">Enter completed reps. Leave unattempted sets blank. Speed and form are only measured with the camera.</p>
+      <div id="manual-reps"></div>
+      <button class="btn btn-chalk btn-wide" type="submit">Save sets</button>
+    </form>
   </section>
 
   <!-- SETUP -->
@@ -337,12 +369,16 @@
     <div class="sheet-body">
       <div id="setup-banner"></div>
       <div class="tip"><span id="setup-view-icon"></span><span id="setup-tip"></span></div>
+      <button class="btn btn-ghost btn-wide" id="preview-btn">Check camera position</button>
       <div class="last-line" id="setup-last"></div>
       <div id="steppers"></div>
       <div class="cal-line"><span id="cal-status"></span><button class="link" id="cal-toggle"></button></div>
+      <label class="voice-option small"><input type="checkbox" id="listen">Voice commands <span class="muted">· may send audio online</span></label>
       <div class="setup-actions">
-        <button class="btn btn-chalk btn-wide" id="start-btn">Start set 1</button>
-        <button class="btn btn-ghost btn-wide" id="qr-btn">Make a QR code for this machine</button>
+        <button class="btn btn-chalk btn-wide" id="start-btn">Start with camera</button>
+        <button class="btn btn-ghost btn-wide" id="manual-btn">Log without camera</button>
+        <p class="muted small">Check your gym’s camera policy and keep others out of frame. Spotter can’t catch a weight. Use a human spotter or safety bars for heavy lifts.</p>
+        <button class="btn btn-ghost btn-wide" id="qr-btn">Make a QR code</button>
       </div>
     </div>
   </section>
@@ -369,20 +405,24 @@
       <div id="speed-lbl"></div>
     </div>
     <div id="cue" role="status"></div>
+    <div id="camera-tools">
+      <select id="camera-source" aria-label="Camera or webcam"></select>
+      <button id="mirror" aria-pressed="true">Mirror</button>
+    </div>
     <div id="guide"></div>
     <div id="live-controls">
       <button class="btn" id="pause-btn">Pause</button>
       <button class="btn primary" id="endset-btn">End set</button>
     </div>
     <div id="paused"><div><div class="h2">Paused</div><p class="muted" style="text-align:center;margin:6px 0 20px">Say “resume” or tap below.</p><button class="btn btn-chalk btn-wide" id="resume-btn">Resume</button></div></div>
-    <div id="loading"><div><div class="spin"></div><div class="h2" style="font-size:28px" id="loading-t">Loading the pose model</div><p class="muted small" id="loading-d" style="margin-top:8px">About 6 MB, first time only. After that it works offline.</p></div></div>
+    <div id="loading"><div><div class="spin"></div><div class="h2" style="font-size:28px" id="loading-t">Loading the pose model</div><p class="muted small" id="loading-d" style="margin-top:8px">About 6 MB, first time only.</p><button class="btn btn-ghost" id="loading-cancel">Cancel</button></div></div>
   </section>
 
   <!-- REST -->
   <section id="rest" class="screen" aria-label="Rest">
     <div class="wrap">
       <div id="rest-ring">
-        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#323941" stroke-width="9"/><circle id="rest-arc" cx="60" cy="60" r="54" fill="none" stroke="#EEEAE2" stroke-width="9" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#314041" stroke-width="9"/><circle id="rest-arc" cx="60" cy="60" r="54" fill="none" stroke="#f2f5ef" stroke-width="9" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
         <div class="num" id="rest-num">60</div>
       </div>
       <div class="next" id="rest-next"></div>
@@ -424,15 +464,16 @@
   <section id="qr" class="screen" aria-label="Machine QR code">
     <div class="sheet-head">
       <button class="icon-btn" data-go="setup" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="h2">Machine QR code</div>
+      <div class="h2" id="qr-title">Machine QR code</div>
     </div>
     <div class="sheet-body">
-      <p class="muted small" style="margin-bottom:10px">Print this and tape it to the machine. Anyone who scans it opens Sentinel Spotter with this exercise and these numbers ready to go.</p>
-      <div id="qr-card"><div class="qn" id="qr-name"></div><div class="qp" id="qr-plan"></div><div id="qr-img"></div><div class="qf">Scan with your phone camera · Free · No account</div></div>
+      <div class="chips" id="qr-options"><button id="sticker">Machine sticker</button><button id="exact-plan">Exact plan</button></div>
+      <p class="muted small" style="margin-bottom:12px" id="qr-desc"></p>
+      <div id="qr-card"><div class="qn" id="qr-name"></div><div class="qp" id="qr-plan"></div><div id="qr-img"></div><div class="qf">Sentinel Spotter · Scan to open</div></div>
       <div id="qr-link"></div>
       <div class="setup-actions" style="margin-top:0">
         <button class="btn btn-chalk btn-wide" id="qr-print">Print</button>
-        <button class="btn btn-ghost btn-wide" id="qr-share">Share link</button>
+        <button class="btn btn-ghost btn-wide" id="qr-share">Share link</button><button class="btn btn-ghost btn-wide" id="qr-copy">Copy link</button><a id="all-labels" href="docs/Spotter-Station-Labels.pdf" target="_blank" rel="noopener" class="btn small">Print all 16 station labels (PDF)</a>
       </div>
     </div>
   </section>
@@ -455,11 +496,12 @@
 <noscript><p style="padding:24px">Sentinel Spotter needs JavaScript to run.</p></noscript>
 
 <script src="engine.js"></script>
+<script src="routines.js"></script>
 <script>
 'use strict';
 (function () {
 var G = window.GymEngine;
-var VERSION = '5.1';
+var VERSION = '5.2';
 var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1';
 var MODELS = {
   fast: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
@@ -474,7 +516,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '
 var KEY = 'gymos.v5'; // kept from the GymOS name so existing history carries over
 var DEFAULT_SETTINGS = {
   units: 'lb', voice: true, countAloud: true, cues: true, fatigue: 'standard', tempo: true,
-  voiceCmds: true, chime: false, autoEnd: true, camera: 'user', model: 'fast', voiceName: ''
+  voiceCmds: false, chime: false, autoEnd: true, camera: 'user', model: 'fast', voiceName: ''
 };
 var DB = load();
 function load() {
@@ -485,7 +527,7 @@ function load() {
   d.calib = d.calib || {}; d.plans = d.plans || {}; d.sessions = d.sessions || [];
   return d;
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Could not save on this device.'); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('Storage full or blocked. Changes are only in this tab.'); } }
 var ST = DB.settings;
 function fatigueCfg() { return ST.fatigue === 'off' ? null : (ST.fatigue === 'early' ? { warn: 0.2, stop: 0.35 } : { warn: 0.3, stop: 0.45 }); }
 function lastSession(exId) { for (var i = DB.sessions.length - 1; i >= 0; i--) if (DB.sessions[i].ex === exId) return DB.sessions[i]; return null; }
@@ -627,7 +669,8 @@ var Mic = (function () {
       try {
         rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang = 'en-US';
         rec.onresult = onResult;
-        rec.onend = function () { if (want) setTimeout(function () { try { rec.start(); } catch (e) {} }, 300); };
+        rec.onend = function () { const source = this;
+          if (want) setTimeout(function () { if (want && rec === source) try { rec.start(); } catch (e) {} }, 300); };
         rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { want = false; $('mic-dot').classList.remove('on'); } };
         rec.start();
         $('mic-dot').classList.add('on');
@@ -651,10 +694,10 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 // ═══════════════════════════════════════════════════════════════
 // CAMERA + POSE MODEL
 // ═══════════════════════════════════════════════════════════════
-var Pose = { lmk: null, loading: null, kind: null };
+var Pose = { lmk: null, loading: null, kind: null, loadedKind: null };
 function loadPose() {
   var kind = ST.model;
-  if (Pose.lmk && Pose.kind === kind) return Promise.resolve(Pose.lmk);
+  if (Pose.lmk && Pose.loadedKind === kind && Pose.kind === kind) return Promise.resolve(Pose.lmk);
   if (Pose.loading && Pose.kind === kind) return Pose.loading;
   Pose.kind = kind;
   Pose.loading = import(MP + '/vision_bundle.mjs').then(function (vision) {
@@ -669,21 +712,62 @@ function loadPose() {
       return make('GPU').catch(function () { return make('CPU'); });
     });
   }).then(function (lmk) {
+    if (Pose.kind !== kind) { lmk.close(); return loadPose(); }
     if (Pose.lmk && Pose.lmk !== lmk) try { Pose.lmk.close(); } catch (e) {}
-    Pose.lmk = lmk; return lmk;
-  }).catch(function (e) { Pose.loading = null; throw e; });
+    Pose.loadedKind = kind; Pose.lmk = lmk; return lmk;
+  }).catch(function (e) { if (Pose.kind === kind) Pose.loading = null; throw e; });
   return Pose.loading;
 }
-var Cam = { stream: null };
-function startCamera() {
-  if (Cam.stream) return Promise.resolve();
-  var v = $('video');
-  return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: ST.camera, width: { ideal: 1280 }, height: { ideal: 720 } } })
-    .then(function (s) {
-      Cam.stream = s; v.srcObject = s;
-      $('stage').classList.toggle('mirror', ST.camera === 'user');
-      return v.play().catch(function () {});
-    });
+var Cam = { stream: null, choice: '', mirror: null };
+async function cameraOptions(stream) {
+  const select = $('camera-source');
+  const current = stream.getVideoTracks()[0].getSettings();
+  let devices = [];
+  try { devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId); }
+  catch { /* Facing-mode choices work without device labels. */ }
+  if (stream !== Cam.stream) return;
+  select.replaceChildren(new Option('Front / default', 'user'), new Option('Back camera', 'environment'));
+  devices.forEach((d,i) => select.add(new Option(d.label || 'Camera ' + (i+1), d.deviceId)));
+  select.value = devices.some(d => d.deviceId === current.deviceId) ? current.deviceId : ST.camera;
+}
+function mirror(on) {
+  $('stage').classList.toggle('mirror', on);
+  $('mirror').setAttribute('aria-pressed', on);
+}
+$('mirror').onclick = () => {
+  Cam.mirror = !$('stage').classList.contains('mirror');
+  mirror(Cam.mirror);
+};
+$('camera-source').onchange = function () {
+  if (W.mode !== 'check') return;
+  const choice = this.value;
+  if (choice === 'user' || choice === 'environment') { ST.camera = choice; Cam.choice = ''; save(); }
+  else Cam.choice = choice;
+  Cam.mirror = null;
+  stopWorkout();
+  beginWorkout(false, true);
+};
+async function startCamera(run) {
+  const media = navigator.mediaDevices;
+  if (!media || !media.getUserMedia) throw new Error('No camera access');
+  const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+  const source = Cam.choice ? { deviceId:{ exact:Cam.choice } } : { facingMode:ST.camera };
+  let stream;
+  try { stream = await media.getUserMedia({ audio:false, video:{ ...video, ...source } }); }
+  catch (e) {
+    if (W.run !== run || !Cam.choice || !['NotFoundError','OverconstrainedError'].includes(e.name)) throw e;
+    Cam.choice = ''; Cam.mirror = null;
+    toast('Selected camera missing. Trying the default.');
+    stream = await media.getUserMedia({ audio:false, video });
+  }
+  if (W.run !== run) { stream.getTracks().forEach(t => t.stop()); return; }
+  Cam.stream = stream;
+  const track = stream.getVideoTracks()[0];
+  const facing = track.getSettings().facingMode || ST.camera;
+  mirror(Cam.mirror === null ? facing === 'user' : Cam.mirror);
+  cameraOptions(stream);
+  $('video').srcObject = stream;
+  await $('video').play();
 }
 function stopCamera() {
   if (Cam.stream) { Cam.stream.getTracks().forEach(function (t) { t.stop(); }); Cam.stream = null; }
@@ -711,31 +795,44 @@ function engineOpts() {
 // ═══════════════════════════════════════════════════════════════
 // HOME
 // ═══════════════════════════════════════════════════════════════
+var routines = createRoutines({ G, $, DB, esc, show, save, toast, confirmBox, openSetup, openQR });
+var filterGroup = 'All';
+var groups = ['All', 'Chest', 'Back', 'Legs', 'Shoulders', 'Arms'];
+$('groups').innerHTML = groups.map(g => '<button>' + g + '</button>').join('');
+$('groups').onclick = function (event) {
+  if (event.target.tagName !== 'BUTTON') return;
+  filterGroup = event.target.textContent;
+  renderExercises();
+};
+$('find-ex').oninput = renderExercises;
 function renderHome() {
-  var groups = {};
-  G.EXERCISES.forEach(function (e) { (groups[e.group] = groups[e.group] || []).push(e); });
-  var order = ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms'];
-  var recent = {};
-  DB.sessions.slice(-40).forEach(function (s) { recent[s.ex] = s; });
-  var html = '';
-  // Recently used first
-  var recentIds = Object.keys(recent).sort(function (a, b) { return recent[b].date - recent[a].date; }).slice(0, 3);
-  if (recentIds.length) {
-    html += '<div class="group-h">Recent</div>';
-    recentIds.forEach(function (id) { html += exRow(G.byId(id)); });
+  routines.renderHome();
+  renderExercises();
+}
+function renderExercises() {
+  const query = $('find-ex').value.trim().toLowerCase().replace(/-/g,' ');
+  const lifts = G.EXERCISES.filter(e => (filterGroup === 'All' || filterGroup === e.group) &&
+    (e.name + ' ' + e.group).toLowerCase().replace(/-/g,' ').includes(query));
+  $('groups').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === filterGroup));
+  $('ex-total').textContent = lifts.length + ' of ' + G.EXERCISES.length;
+  let html = '';
+  if (!query && filterGroup === 'All') {
+    const recent = Array.from(new Set(DB.sessions.slice(-40).reverse().map(s => s.ex))).slice(0,3);
+    if (recent.length) html = '<div class="group-h">Recent</div>' + recent.map(id => exRow(G.byId(id))).join('');
   }
-  order.forEach(function (g) {
-    html += '<div class="group-h">' + g + '</div>';
-    groups[g].forEach(function (e) { html += exRow(e); });
+  groups.slice(1).forEach(g => {
+    const matches = lifts.filter(e => e.group === g);
+    if (matches.length) html += '<div class="group-h">' + g + '</div>' + matches.map(exRow).join('');
   });
-  $('ex-list').innerHTML = html;
-  $('ex-list').querySelectorAll('.ex-row').forEach(function (b) { b.onclick = function () { openSetup(b.dataset.id); }; });
+  $('ex-list').innerHTML = html || '<button class="btn btn-wide" id="clear-ex">No matches · Clear filters</button>';
+  if ($('clear-ex')) $('clear-ex').onclick = () => { filterGroup = 'All'; $('find-ex').value = ''; renderExercises(); };
+  $('ex-list').querySelectorAll('.ex-row').forEach(b => b.onclick = () => openSetup(b.dataset.id));
 }
 function exRow(e) {
   if (!e) return '';
   var last = lastSession(e.id), meta;
   if (last) {
-    var reps = last.sets.map(function (s) { return s.reps; }).join(' ');
+    var reps = last.sets.map(function (s) { return s.reps; }).join(' · ') + ' reps';
     meta = '<span class="meta has">' + (e.bodyweight ? '' : esc(fmtW(last.weight, last.unit)) + ' · ') + reps + (last.rec && last.rec.delta > 0 ? ' · <span class="rec">next ' + esc(fmtW(last.rec.weight, last.unit)) + '</span>' : '') + '</span>';
   } else meta = '<span class="meta">' + (e.view === 'front' ? 'Face the camera' : 'Side-on to the camera') + '</span>';
   return '<button class="ex-row" data-id="' + e.id + '"><span class="name">' + esc(e.name) + '</span>' + meta +
@@ -749,27 +846,46 @@ var setupFromQR = false;
 function planFor(ex) {
   var u = ST.units, p = DB.plans[ex.id];
   var last = lastSession(ex.id);
-  var w = ex.dflt[u];
-  if (last && last.rec) w = last.unit === u ? last.rec.weight : roundTo(last.unit === 'lb' ? last.rec.weight * 0.4536 : last.rec.weight / 0.4536, ex.inc[u]);
+  var w = 0; // The lifter chooses their first load.
+  if (last && !ex.bodyweight) {
+    const next = last.rec ? last.rec.weight : last.weight;
+    w = last.unit === u ? next : roundTo(convertWeight(next,last.unit,u), ex.inc[u]);
+  }
+  w = Number.isFinite(w) ? Math.max(0, Math.min(1500, Math.round(w*10)/10)) : 0;
   var plan = { sets: 3, reps: 10, weight: w, rest: 90 };
-  if (p) { plan.sets = p.sets; plan.reps = p.reps; plan.rest = p.rest; }
+  if (p) {
+    if (Number.isInteger(p.sets) && p.sets >= 1 && p.sets <= 10) plan.sets = p.sets;
+    if (Number.isInteger(p.reps) && p.reps >= 1 && p.reps <= 50) plan.reps = p.reps;
+    if (Number.isInteger(p.rest) && p.rest >= 15 && p.rest <= 600) plan.rest = p.rest;
+  }
   if (ex.group === 'Legs' && !p && ex.rackable) { plan.reps = 5; plan.sets = 5; plan.rest = 150; }
   if ((ex.id === 'bench-press' || ex.id === 'deadlift') && !p) { plan.reps = 5; plan.sets = 5; plan.rest = 150; }
   return plan;
 }
-function openSetup(id, override) {
+function openSetup(id, override, routine) {
   var ex = G.byId(id); if (!ex) return;
   W.ex = ex; W.plan = planFor(ex);
-  if (override) Object.keys(override).forEach(function (k) { if (override[k] !== undefined && !isNaN(override[k])) W.plan[k] = override[k]; });
+  const limits = { sets:[1,10], reps:[1,50], rest:[15,600], weight:[0,1500] };
+  if (override) Object.entries(limits).forEach(([k,[min,max]]) => {
+    const v = override[k];
+    if (Number.isFinite(v) && v >= min && v <= max && (k === 'weight' || Number.isInteger(v))) W.plan[k] = Math.round(v * 10) / 10;
+  });
+  if (ex.bodyweight) W.plan.weight = 0;
   W.calibrate = !DB.calib[ex.id];
   $('setup-name').textContent = ex.name;
   $('setup-tip').textContent = ex.setup;
   $('setup-view-icon').innerHTML = VIEW_ICON[ex.view];
   $('setup-banner').innerHTML = setupFromQR ? '<div class="banner">Loaded from a machine QR code. Adjust anything you like.</div>' : '';
+  if (setupFromQR === 'sticker') $('setup-banner').innerHTML = '<div class="banner">Machine sticker · Check your own targets and weight before starting.</div>';
+  routines.setup(routine);
   setupFromQR = false;
+  $('setup').querySelector('.sheet-body').scrollTop = 0;
   var last = lastSession(ex.id);
   $('setup-last').innerHTML = last ? 'Last time: ' + (ex.bodyweight ? '' : esc(fmtW(last.weight, last.unit)) + ' × ') + last.sets.map(function (s) { return s.reps; }).join(', ') +
     (last.rec ? '. <span class="rec">' + esc(last.rec.note) + '</span>' : '') : '';
+  $('listen').checked = ST.voiceCmds && Mic.supported;
+  $('listen').disabled = !Mic.supported;
+  $('listen').onchange = () => { ST.voiceCmds = $('listen').checked; save(); };
   renderSteppers(); renderCalLine();
   show('setup');
 }
@@ -779,21 +895,29 @@ function renderSteppers() {
     ['sets', 'Sets', '', 1, 1, 10],
     ['reps', 'Target reps', 'It keeps counting if you go past it', 1, 1, 50]
   ];
-  if (!ex.bodyweight) rows.push(['weight', 'Weight', '', ex.inc[u] || 1, 0, 1500]);
+  if (!ex.bodyweight) rows.push(['weight', 'Weight', 'Enter your load or leave at 0', ex.inc[u] || 1, 0, 1500]);
   rows.push(['rest', 'Rest', '', 15, 15, 600]);
   $('steppers').innerHTML = rows.map(function (r) {
     var v = p[r[0]], unit = r[0] === 'weight' ? u : (r[0] === 'rest' ? 's' : '');
     return '<div class="stepper"><div class="lbl">' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</div><div class="ctl">' +
       '<button class="step-btn" data-k="' + r[0] + '" data-d="-1" aria-label="Less ' + r[1] + '">−</button>' +
-      '<span class="val" id="v-' + r[0] + '">' + (Math.round(v * 10) / 10) + (unit ? '<small>' + unit + '</small>' : '') + '</span>' +
+      '<label class="val"><input id="v-' + r[0] + '" type="number" aria-label="' + r[1] + ' ' + unit + '" inputmode="' + (r[0] === 'weight' ? 'decimal' : 'numeric') + '" min="' + r[4] + '" max="' + r[5] + '" step="' + (r[0] === 'weight' ? 0.1 : 1) + '" value="' + v + '">' + (unit ? '<small>' + unit + '</small>' : '') + '</label>' +
       '<button class="step-btn" data-k="' + r[0] + '" data-d="1" aria-label="More ' + r[1] + '">+</button></div></div>';
   }).join('');
+  rows.forEach(([key,label,hint,step,min,max]) => {
+    const input = $('v-' + key);
+    input.onfocus = () => input.select();
+    input.onchange = () => {
+      if (input.value === '' || !input.validity.valid) { toast('Enter ' + min + ' to ' + max + ' for ' + label.toLowerCase() + '.'); input.value = p[key]; }
+      else p[key] = input.valueAsNumber;
+    };
+  });
   $('steppers').querySelectorAll('.step-btn').forEach(function (b) {
     var r = rows.filter(function (x) { return x[0] === b.dataset.k; })[0];
     var hold = null, rep = null;
     function step() { var d = +b.dataset.d; p[r[0]] = Math.max(r[4], Math.min(r[5], Math.round((p[r[0]] + d * r[3]) * 10) / 10)); renderSteppers(); }
     b.addEventListener('click', step);
-    b.addEventListener('pointerdown', function () { hold = setTimeout(function () { rep = setInterval(function () { var d = +b.dataset.d; p[r[0]] = Math.max(r[4], Math.min(r[5], Math.round((p[r[0]] + d * r[3]) * 10) / 10)); var el = $('v-' + r[0]); if (el) el.firstChild.nodeValue = Math.round(p[r[0]] * 10) / 10; }, 90); }, 450); });
+    b.addEventListener('pointerdown', function () { hold = setTimeout(function () { rep = setInterval(function () { var d = +b.dataset.d; p[r[0]] = Math.max(r[4], Math.min(r[5], Math.round((p[r[0]] + d * r[3]) * 10) / 10)); var el = $('v-' + r[0]); if (el) el.value = Math.round(p[r[0]] * 10) / 10; }, 90); }, 450); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(hold); if (rep) { clearInterval(rep); rep = null; renderSteppers(); } }); });
   });
 }
@@ -815,11 +939,30 @@ $('start-btn').addEventListener('click', function () {
   DB.plans[W.ex.id] = { sets: W.plan.sets, reps: W.plan.reps, rest: W.plan.rest }; save();
   beginWorkout(false);
 });
+$('manual-btn').onclick = function () {
+  const p = W.plan;
+  $('manual-title').textContent = W.ex.name + (W.ex.bodyweight ? '' : ' · ' + fmtW(p.weight));
+  $('manual-reps').innerHTML = Array.from({ length:p.sets }, (_,i) =>
+    '<label class="manual-entry">Set ' + (i+1) + ' · target ' + p.reps + '<input type="number" min="0" max="999" inputmode="numeric" placeholder="Reps"></label>').join('');
+  show('manual');
+};
+$('manual-form').onsubmit = function (e) {
+  e.preventDefault();
+  const entries = Array.from($('manual-reps').querySelectorAll('input')).filter(i => i.value !== '');
+  if (!entries.some(i => i.valueAsNumber > 0)) { toast('Enter your completed reps first.'); return; }
+  W.demo = false;
+  W.sets = entries.map(i => ({ reps:i.valueAsNumber, log:[], partials:0, failed:0, maxLoss:null, avgAsym:null, stalls:0 }));
+  DB.plans[W.ex.id] = { sets: W.plan.sets, reps: W.plan.reps, rest: W.plan.rest };
+  saveResult(buildSession(true), false);
+};
 
 // ═══════════════════════════════════════════════════════════════
 // LIVE FLOW
 // ═══════════════════════════════════════════════════════════════
-function beginWorkout(demo) {
+$('preview-btn').onclick = () => beginWorkout(false, true);
+function beginWorkout(demo, preview) {
+  W.preview = !!preview;
+  W.lastVideoTime = -1;
   Voice.unlock(); unlockAudio();
   W.active = true; W.demo = demo; W.set = 1; W.sets = []; W.startedAt = Date.now();
   W.lostSpoken = false; W.engine = null; W.engineSide = null;
@@ -832,26 +975,34 @@ function beginWorkout(demo) {
   $('loading').classList.add('show');
   $('loading-t').textContent = 'Starting the camera';
   $('loading-d').textContent = 'Allow camera access when your phone asks.';
-  startCamera().then(function () {
+  const run = W.run = {};
+  let cameraReady = false;
+  startCamera(run).then(function () {
+    if (W.run !== run) return;
+    cameraReady = true;
     $('loading-t').textContent = 'Loading the pose model';
-    $('loading-d').textContent = 'About ' + (ST.model === 'fast' ? '6' : '9') + ' MB the first time. After that it works offline.';
+    $('loading-d').textContent = 'The first download includes the tracking software and a ' + (ST.model === 'fast' ? '6' : '9') + ' MB model. Keep this tab open until the download finishes.';
     return loadPose();
   }).then(function () {
+    if (W.run !== run) return;
     $('loading').classList.remove('show');
-    if (ST.voiceCmds) Mic.start();
+    if (!W.preview && ST.voiceCmds) Mic.start();
     enterCheck();
     loop();
   }).catch(function (e) {
+    if (W.run !== run) return;
     $('loading').classList.remove('show');
-    var cam = e && (e.name === 'NotAllowedError' || e.name === 'NotFoundError' || e.name === 'OverconstrainedError');
+    var cam = !cameraReady;
+    if (cam) Cam.choice = '';
     stopWorkout();
     confirmBox(cam ? 'Camera unavailable' : 'Could not load the pose model',
-      cam ? 'Spotter needs your camera to see your reps. Allow camera access for this site in your browser settings, then try again.'
-          : 'Check your connection and try again. Once it loads one time, Spotter works offline.',
-      'Try the demo', function () { startDemoWorkout(); });
+      cam ? 'Check site permissions and close other apps using the camera. You can also log sets without it.'
+          : 'Check your connection and try again. You can log without tracking in the meantime.',
+      'Log manually', function () { $('manual-btn').click(); });
     show('setup');
   });
 }
+$('loading-cancel').onclick = () => { stopWorkout(); show('setup'); };
 function updateLiveSub() {
   var p = W.plan, txt = 'Set ' + W.set + ' of ' + p.sets;
   if (!W.ex.bodyweight) txt += ' · ' + fmtW(p.weight);
@@ -874,17 +1025,28 @@ function setControls(mode) {
 // Position check: wait until every tracked joint is visible
 function enterCheck() {
   W.mode = 'check'; W.checkOkSince = null;
+  W.hint = ''; W.hintAt = 0; W.lastHint = null; W.lastSpokenHint = null; W.countdown = null;
+  $('live').classList.add('framing');
+  $('live-sub').textContent = W.preview ? 'Preview · counting off' : 'Waiting for position';
+  $('pause-btn').textContent = W.preview ? 'Back' : 'Preview only';
+  $('pause-btn').onclick = () => {
+    if (W.preview) { stopWorkout(); show('setup'); }
+    else { W.preview = true; Mic.stop(); enterCheck(); }
+  };
   setControls('check');
+  $('pause-btn').style.visibility = 'visible';
+  $('endset-btn').textContent = W.preview ? 'Arm countdown' : 'Skip check';
   W.reader = new G.MetricReader(W.ex);
   renderGuide('Get in position', W.ex.setup, []);
   Voice.say(W.ex.view === 'front' ? 'Face the camera so I can see you.' : 'Stand side on to the camera.', 0);
 }
-function renderGuide(h, p, joints, dots, buttons) {
+function renderGuide(h, p, joints, dots) {
   var g = $('guide');
   var html = '<h3>' + esc(h) + '</h3><p>' + esc(p) + '</p>';
   if (joints && joints.length) html += '<div class="joints">' + joints.map(function (j) { return '<span class="' + (j.ok ? 'ok' : '') + '">' + esc(j.name) + '</span>'; }).join('') + '</div>';
   if (dots !== undefined) { html += '<div class="cal-dots">'; for (var i = 0; i < 4; i++) html += '<i class="' + (i < dots ? 'on' : '') + '"></i>'; html += '</div>'; }
-  g.innerHTML = html; g.classList.add('show');
+  if (g.dataset.rendered !== html) { g.innerHTML = html; g.dataset.rendered = html; }
+  g.classList.add('show');
 }
 function jointList(missing) {
   var ex = W.ex, names = ex.metric.type === 'span' ? ['shoulder', 'wrist'] : ex.metric.joints;
@@ -893,23 +1055,55 @@ function jointList(missing) {
   else names.forEach(function (n) { out.push({ name: n.charAt(0).toUpperCase() + n.slice(1), ok: missing.indexOf(n) === -1 && missing.indexOf('body') === -1 }); });
   return out;
 }
-function onCheckFrame(f) {
-  var m = W.reader.read(f);
-  if (m.side) W.engineSide = m.side;
-  var miss = m.missing || [];
-  var list = jointList(miss);
-  if (!f.lm || miss.indexOf('body') !== -1) list.forEach(function (j) { j.ok = false; });
-  var allOk = m.ok && (W.ex.view === 'side' || W.ex.metric.type === 'span' || (m.sides && m.sides.left !== null && m.sides.right !== null));
-  if (allOk) {
-    if (W.checkOkSince === null) W.checkOkSince = f.t;
-    if (f.t - W.checkOkSince > 900) { chime(660); if (W.calibrate) enterCalibrate(); else enterLift(); return; }
-    renderGuide('Hold still', 'Got you. Starting in a moment.', list);
-  } else {
-    W.checkOkSince = null;
-    renderGuide('Get in position', W.ex.setup, list);
+function frameHint(f, m) {
+  if (!f.lm) return ['Step into view', W.ex.setup];
+  const ids = W.ex.metric.type === 'span' ? [11,12,15,16] : trackedIdx();
+  const pts = ids.map(i => f.lm[i]).filter(p => p && (p.visibility === undefined || p.visibility >= 0.5));
+  const top = pts.some(p => p.y < 0.045), bottom = pts.some(p => p.y > 0.955);
+  const side = pts.some(p => p.x < 0.045 || p.x > 0.955);
+  if (side || (top && bottom)) return ['Move farther back', 'Keep the highlighted joints inside the frame.'];
+  if (top) return ['Tilt the camera up', 'Leave space above the highest joint.'];
+  if (bottom) return ['Tilt the camera down', 'Leave space below the lowest joint.'];
+  if (!m.ok || m.missing.length) {
+    const joints = m.missing.slice(0,2).join(' and ');
+    return [joints && !m.missing.includes('body') ? 'Show your ' + joints : 'Step into view', W.ex.setup];
   }
+  return null;
+}
+function onCheckFrame(f) {
+  const m = W.reader.read(f);
+  if (m.side) W.engineSide = m.side;
+  const list = jointList(m.missing);
+  if (!f.lm || m.missing.includes('body')) list.forEach(j => j.ok = false);
+  const hint = frameHint(f,m);
+  $('live').classList.toggle('aligned', !hint);
+  if (hint || W.preview) {
+    W.checkOkSince = W.countdown = null;
+    const [title, text] = hint || ['In frame', 'Try your full motion. When ready, arm the countdown and return to position.'];
+    if (W.hint !== title) { W.hint = title; W.hintAt = f.t; }
+    if (W.lastSpokenHint !== title && f.t - W.hintAt > 900 && (W.lastHint === null || f.t - W.lastHint > 2500)) {
+      W.lastSpokenHint = title;
+      Voice.say(title + '.', 0);
+      W.lastHint = f.t;
+    }
+    renderGuide(title,text,list);
+    return;
+  }
+  W.lastSpokenHint = null;
+  if (W.checkOkSince === null) W.checkOkSince = f.t;
+  const remaining = Math.ceil(3 - (f.t - W.checkOkSince) / 1000);
+  if (remaining <= 0) { chime(660); W.calibrate ? enterCalibrate() : enterLift(); return; }
+  if (remaining !== W.countdown) { Voice.say(String(remaining), 2); W.countdown = remaining; }
+  renderGuide('In frame · ' + remaining, W.calibrate ? 'Warm-up next. Stay in position.' : 'Set starts after the countdown.', list);
+}
+function leaveCheck() {
+  $('live').classList.remove('framing','aligned');
+  $('pause-btn').onclick = pauseSet;
+  $('pause-btn').textContent = 'Pause';
+  updateLiveSub();
 }
 function enterCalibrate() {
+  leaveCheck();
   W.mode = 'calibrate';
   setControls('calibrate');
   W.calibrator = G.createCalibrator(W.ex);
@@ -930,10 +1124,12 @@ function onCalibrateFrame(f) {
     Voice.say('Got it.', 1);
     renderGuide('Range learned', rangeText(W.ex, r) + '. Rack up and start your set when ready.', null, 4);
     W.mode = 'calwait';
-    setTimeout(function () { if (W.mode === 'calwait') enterLift(); }, 2200);
+    const run = W.run;
+    setTimeout(function () { if (W.run === run && W.mode === 'calwait') enterLift(); }, 2200);
   }
 }
 function enterLift() {
+  leaveCheck();
   W.mode = 'lift';
   $('guide').classList.remove('show');
   setControls('lift');
@@ -1016,6 +1212,13 @@ $('pause-btn').onclick = pauseSet;
 $('resume-btn').onclick = resumeSet;
 $('endset-btn').onclick = function () {
   if (W.mode === 'lift') endSet('manual');
+  else if (W.mode === 'check' && W.preview) {
+    W.preview = false;
+    DB.plans[W.ex.id] = { sets:W.plan.sets, reps:W.plan.reps, rest:W.plan.rest };
+    save();
+    if (ST.voiceCmds) Mic.start();
+    enterCheck();
+  }
   else if (W.mode === 'check') { W.calibrate ? enterCalibrate() : enterLift(); }
   else if (W.mode === 'calibrate' || W.mode === 'calwait') { W.calibrate = false; enterLift(); }
 };
@@ -1088,14 +1291,20 @@ function finishWorkout() {
   }
   var demo = W.demo;
   stopWorkout();
-  if (!W.sets.length) { show(demo ? 'home' : 'setup'); return; }
-  var session = buildSession();
-  if (!demo) { DB.sessions.push(session); if (DB.sessions.length > 600) DB.sessions = DB.sessions.slice(-600); save(); }
+  if (!W.sets.length || !W.sets.some(s => s.reps || s.partials || s.failed)) { show(demo ? 'home' : 'setup'); return; }
+  saveResult(buildSession(false), demo);
+}
+function saveResult(session, demo) {
+  if (!demo) { DB.onboarded = true; routines.record(session); DB.sessions.push(session); if (DB.sessions.length > 600) DB.sessions = DB.sessions.slice(-600); save(); }
   renderSummary(session, demo);
   show('summary');
-  Voice.say(demo ? 'Demo complete.' : 'Workout done. ' + session.totalReps + ' reps.', 0);
+  const next = demo ? '' : routines.summary();
+  if (!session.manual) Voice.say(demo ? 'Demo complete.' : 'Exercise done. ' + session.totalReps + ' reps. ' + next, 0);
 }
 function stopWorkout() {
+  leaveCheck();
+  Voice.stop();
+  W.run = null;
   W.active = false; W.mode = 'idle';
   cancelAnimationFrame(W.raf); W.raf = null;
   clearInterval(W.restTimer);
@@ -1105,18 +1314,18 @@ function stopWorkout() {
   $('guide').classList.remove('show'); $('paused').classList.remove('show'); $('loading').classList.remove('show');
   var ctx = $('overlay').getContext('2d'); ctx.clearRect(0, 0, 9999, 9999);
 }
-function buildSession() {
+function buildSession(manual) {
   var ex = W.ex, u = ST.units;
   var prev = lastSession(ex.id);
   var prevInfo = prev ? { weight: prev.weight, missedBig: prev.missedBig || 0 } : null;
-  var rec = G.recommend(ex, u, W.plan.weight, W.plan.reps, W.sets, prevInfo && prev.unit === u ? prevInfo : null, fatigueCfg());
+  var rec = manual || (!ex.bodyweight && !W.plan.weight) ? null : G.recommend(ex, u, W.plan.weight, W.plan.reps, W.sets, prevInfo && prev.unit === u ? prevInfo : null, fatigueCfg(), W.plan.sets);
   var total = W.sets.reduce(function (a, s) { return a + s.reps; }, 0);
   return {
     id: Date.now().toString(36), date: Date.now(), ex: ex.id, unit: u, weight: ex.bodyweight ? 0 : W.plan.weight,
     target: { sets: W.plan.sets, reps: W.plan.reps }, sets: W.sets, totalReps: total,
     volume: ex.bodyweight ? 0 : Math.round(total * W.plan.weight),
-    missedBig: W.sets.filter(function (s) { return s.reps <= W.plan.reps - 2 || s.failed; }).length,
-    calibrated: !!DB.calib[ex.id], rec: rec, durMs: Date.now() - W.startedAt
+    manual: manual, missedBig: manual ? 0 : W.sets.filter(function (s) { return s.reps <= W.plan.reps - 2 || s.failed; }).length,
+    calibrated: !manual && !!DB.calib[ex.id], rec: rec, durMs: manual ? null : Date.now() - W.startedAt
   };
 }
 
@@ -1150,7 +1359,7 @@ function processFrame(f) {
   else if (W.mode === 'lift') onLiftFrame(f);
 }
 
-// Skeleton overlay. Maps normalized image coords onto the cover-fit video.
+// Skeleton overlay. Maps normalized image coords onto the uncropped video.
 var BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
 function draw(f) {
   var cv = $('overlay'), ctx = cv.getContext('2d');
@@ -1160,10 +1369,17 @@ function draw(f) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
   if (W.demo) { ctx.fillStyle = '#23282e'; ctx.fillRect(0, 0, cw, ch); drawFloor(ctx, cw, ch); }
-  if (!f.lm) return;
   var vw, vh;
   if (W.demo) { vw = 3; vh = 4; } else { var v = $('video'); vw = v.videoWidth || 4; vh = v.videoHeight || 3; }
-  var sc = Math.max(cw / vw, ch / vh), dx = (cw - vw * sc) / 2, dy = (ch - vh * sc) / 2;
+  var sc = (W.demo ? Math.max : Math.min)(cw / vw, ch / vh), dx = (cw - vw * sc) / 2, dy = (ch - vh * sc) / 2;
+  if (W.mode === 'check') {
+    ctx.strokeStyle = $('live').classList.contains('aligned') ? '#a7f5ac' : '#f2c230';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12,8]);
+    ctx.strokeRect(dx + vw*sc*0.045, dy + vh*sc*0.045, vw*sc*0.91, vh*sc*0.91);
+    ctx.setLineDash([]);
+  }
+  if (!f.lm) return;
   function P(i) { var p = f.lm[i]; return { x: dx + p.x * vw * sc, y: dy + p.y * vh * sc, v: p.visibility === undefined ? 1 : p.visibility }; }
   var tracked = trackedIdx();
   ctx.lineCap = 'round';
@@ -1178,7 +1394,7 @@ function draw(f) {
   if (W.demo) { var n = P(0); ctx.fillStyle = 'rgba(238,234,226,0.35)'; ctx.beginPath(); ctx.arc(n.x, n.y + 6, 22, 0, Math.PI * 2); ctx.fill(); }
   tracked.forEach(function (i) {
     var p = P(i); if (p.v < 0.5) return;
-    ctx.fillStyle = '#EEEAE2'; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f2f5ef'; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
   });
   // Angle arc at each tracked joint, colored by progress
   if (W.ex.metric.type === 'angle' && (W.mode === 'lift' || W.mode === 'calibrate')) {
@@ -1252,7 +1468,16 @@ function renderSummary(s, demo) {
   var ex = G.byId(s.ex), fc = fatigueCfg() || { warn: 0.3, stop: 0.45 };
   var mins = Math.max(1, Math.round(s.durMs / 60000));
   var html = '<div class="sum-h">' + esc(ex.name) + '</div>';
-  html += '<div class="sum-sub">' + (ex.bodyweight ? '' : esc(fmtW(s.weight, s.unit)) + ' · ') + s.sets.length + ' set' + (s.sets.length === 1 ? '' : 's') + ' · ' + mins + ' min' + (demo ? ' · demo, not saved' : '') + '</div>';
+  html += '<div class="sum-sub">' + (ex.bodyweight ? '' : esc(fmtW(s.weight, s.unit)) + ' · ') + s.sets.length + ' set' + (s.sets.length === 1 ? '' : 's') + (s.manual ? ' · entered manually' : ' · ' + mins + ' min') + (demo ? ' · demo, not saved' : '') + '</div>';
+  if (s.manual) {
+    html += '<div class="next-card"><div class="h2">' + s.totalReps + ' reps</div><p class="muted">' +
+      s.sets.map(set => set.reps).join(' · ') + (ex.bodyweight ? '' : ' · ' + s.volume.toLocaleString() + ' ' + s.unit + ' moved') + '</p></div>' +
+      '<button class="btn btn-wide btn-ghost" id="sum-done">Done</button>';
+    $('summary-body').innerHTML = html;
+    $('summary-body').scrollTop = 0;
+    $('sum-done').onclick = () => show('home');
+    return;
+  }
   var asyms = s.sets.map(function (x) { return x.avgAsym; }).filter(function (x) { return x !== null; });
   var avgAsym = asyms.length ? Math.round(asyms.reduce(function (a, b) { return a + b; }, 0) / asyms.length) : null;
   var maxLoss = Math.round(Math.max.apply(null, s.sets.map(function (x) { return x.maxLoss; })) * 100);
@@ -1277,19 +1502,20 @@ function renderSummary(s, demo) {
   s.sets.forEach(function (set) { set.log.forEach(function (r) { if (r.asym !== null && r.asym >= 12) lag[r.lagging] = (lag[r.lagging] || 0) + 1; }); });
   Object.keys(lag).forEach(function (side) { notes.push(['y', 'Your ' + side + ' ' + ex.limb + ' fell short on ' + lag[side] + ' rep' + (lag[side] === 1 ? '' : 's') + '. Try a few single-' + ex.limb + ' sets to even it out.']); });
   var parts = s.sets.reduce(function (a, x) { return a + x.partials; }, 0);
-  if (parts) notes.push(['y', parts + ' partial rep' + (parts === 1 ? ' was' : 's were') + ' not counted. Full range builds more strength than short reps.']);
+  if (parts) notes.push(['y', parts + ' partial rep' + (parts === 1 ? ' was' : 's were') + ' excluded. Check camera position and calibration if the count looks wrong.']);
   var stalls = s.sets.reduce(function (a, x) { return a + x.stalls; }, 0);
   if (stalls) notes.push(['r', 'You stalled ' + stalls + ' time' + (stalls === 1 ? '' : 's') + '. On heavy barbell lifts, use safety bars or a spotter.']);
-  if (maxLoss >= 30 && !stalls) notes.push(['g', 'You pushed to ' + maxLoss + '% slowdown. That\'s real effort close to your limit.']);
-  if (maxLoss < 20 && s.totalReps >= 6) notes.push(['g', 'Speed held steady the whole way. You had more in the tank.']);
-  if (!notes.length) notes.push(['g', 'Clean work. Nothing to flag.']);
+  if (maxLoss >= 30 && !stalls) notes.push(['g', 'You pushed to ' + maxLoss + '% slowdown relative to the fastest rep in that set.']);
+  if (maxLoss < 20 && s.totalReps >= 6) notes.push(['g', 'Lifting speed stayed within 20% of your best rep in each set.']);
+  if (!notes.length) notes.push(['g', 'No additional cues for this exercise.']);
   html += '<div class="notes">' + notes.map(function (n) { return '<div><i class="' + n[0] + '"></i><span>' + esc(n[1]) + '</span></div>'; }).join('') + '</div>';
   if (!ex.bodyweight && s.rec) {
     html += '<div class="next-card"><div class="faint small">Next time</div><div class="w">' + esc(fmtW(s.rec.weight, s.unit)) + (s.rec.delta ? '<small>' + (s.rec.delta > 0 ? '+' : '') + s.rec.delta + ' ' + s.unit + '</small>' : '<small>same weight</small>') + '</div><div class="muted small">' + esc(s.rec.note) + '</div></div>';
   } else if (s.rec) html += '<div class="next-card"><div class="faint small">Next time</div><div class="muted" style="margin-top:4px">' + esc(s.rec.note) + '</div></div>';
-  html += '<div class="setup-actions"><button class="btn btn-chalk btn-wide" id="sum-share">Share this workout</button><button class="btn btn-ghost btn-wide" id="sum-done">' + (demo ? 'Try it with your camera' : 'Done') + '</button></div>';
+  html += '<div class="setup-actions"><button class="btn btn-ghost btn-wide" id="sum-share">Share this exercise</button><button class="btn btn-ghost btn-wide" id="sum-done">' + (demo ? 'Try it with your camera' : 'Done') + '</button></div>';
   $('summary-body').innerHTML = html;
   $('sum-done').onclick = function () { show('home'); };
+  $('summary-body').scrollTop = 0;
   $('sum-share').onclick = function () { shareCard(s, demo); };
 }
 
@@ -1299,31 +1525,31 @@ function shareCard(s, demo) {
   var W2 = 1080, H2 = 1350, cv = document.createElement('canvas'); cv.width = W2; cv.height = H2;
   var c = cv.getContext('2d');
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-    c.fillStyle = '#1E2227'; c.fillRect(0, 0, W2, H2);
-    c.fillStyle = '#EEEAE2'; c.font = '900 120px "Big Shoulders Display", sans-serif'; c.textBaseline = 'top';
-    c.fillText(ex.name, 80, 90);
-    c.fillStyle = '#A9AFB6'; c.font = '600 44px Archivo, sans-serif';
+    c.fillStyle = '#101718'; c.fillRect(0, 0, W2, H2);
+    c.fillStyle = '#f2f5ef'; c.font = '900 120px "Big Shoulders Display", sans-serif'; c.textBaseline = 'top';
+    c.fillText(ex.name, 80, 90, 920);
+    c.fillStyle = '#bbcac7'; c.font = '600 44px Archivo, sans-serif';
     c.fillText((ex.bodyweight ? '' : fmtW(s.weight, s.unit) + '  ·  ') + s.sets.length + ' sets  ·  ' + s.totalReps + ' reps', 84, 240);
     var top = 360, rowH = Math.min(150, 700 / Math.max(1, s.sets.length));
     s.sets.forEach(function (set, i) {
       var y = top + i * rowH;
-      c.fillStyle = '#6E767F'; c.font = '800 46px "Big Shoulders Display", sans-serif';
+      c.fillStyle = '#a1b1af'; c.font = '800 46px "Big Shoulders Display", sans-serif';
       c.fillText('Set ' + (i + 1), 80, y + rowH * 0.35);
-      var x = 260, bw = Math.min(40, 560 / Math.max(1, set.log.length + set.partials)), gap = bw * 0.35;
+      var x = 260, bw = Math.min(40, 560 / Math.max(1, (set.log.length + set.partials) * 1.35)), gap = bw * 0.35;
       var vmax = Math.max.apply(null, set.log.map(function (r) { return r.vel || 0; }).concat([1e-9]));
       set.log.forEach(function (r) {
         var h = (rowH - 30) * Math.max(0.15, (r.vel || 0) / vmax);
-        c.fillStyle = r.n >= 3 && r.loss >= fc.stop ? '#E0393E' : (r.n >= 3 && r.loss >= fc.warn ? '#F2C230' : '#EEEAE2');
+        c.fillStyle = r.n >= 3 && r.loss >= fc.stop ? '#E0393E' : (r.n >= 3 && r.loss >= fc.warn ? '#F2C230' : '#f2f5ef');
         c.fillRect(x, y + rowH - 20 - h, bw, h); x += bw + gap;
       });
-      c.fillStyle = '#EEEAE2'; c.font = '900 64px "Big Shoulders Display", sans-serif'; c.textAlign = 'right';
+      c.fillStyle = '#f2f5ef'; c.font = '900 64px "Big Shoulders Display", sans-serif'; c.textAlign = 'right';
       c.fillText(String(set.reps), W2 - 80, y + rowH * 0.25); c.textAlign = 'left';
     });
-    c.fillStyle = '#A9AFB6'; c.font = '500 34px Archivo, sans-serif';
+    c.fillStyle = '#bbcac7'; c.font = '500 34px Archivo, sans-serif';
     c.fillText('Bar height = speed. Watch the fatigue set in.', 80, H2 - 230);
-    c.fillStyle = '#EEEAE2'; c.font = '900 72px "Big Shoulders Display", sans-serif';
+    c.fillStyle = '#f2f5ef'; c.font = '900 72px "Big Shoulders Display", sans-serif';
     c.fillText('Sentinel Spotter', 80, H2 - 160);
-    c.fillStyle = '#A9AFB6'; c.font = '500 34px Archivo, sans-serif';
+    c.fillStyle = '#bbcac7'; c.font = '500 34px Archivo, sans-serif';
     c.fillText('Counted by my phone · jameskeithharwood.com/gymos', 80, H2 - 76);
     cv.toBlob(function (blob) {
       var file = new File([blob], 'gymos-' + ex.id + '.png', { type: 'image/png' });
@@ -1355,7 +1581,7 @@ function renderHistory() {
   html += list.slice().reverse().map(function (s) {
     var e = G.byId(s.ex), d = new Date(s.date);
     return '<div class="hist-row"><div class="n">' + d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + '</div>' +
-      '<div class="d">' + s.sets.map(function (x) { return x.reps; }).join(' · ') + ' reps' + (s.sets.some(function (x) { return x.maxLoss >= 0.45; }) ? ' · ground out' : '') + '</div>' +
+      '<div class="d">' + s.sets.map(function (x) { return x.reps; }).join(' · ') + ' reps' + (s.manual ? ' · manual' : '') + (s.routine ? ' · ' + esc(s.routine) : '') + (s.sets.some(function (x) { return x.maxLoss >= 0.45; }) ? ' · ground out' : '') + '</div>' +
       '<div class="w">' + (e && e.bodyweight ? s.totalReps : esc(fmtW(s.weight, s.unit))) + '<small>' + (e && e.bodyweight ? 'reps' : s.volume.toLocaleString() + ' moved') + '</small></div></div>';
   }).join('');
   body.innerHTML = html;
@@ -1364,21 +1590,21 @@ function renderHistory() {
 function chart(list) {
   if (list.length < 2) return '<p class="faint small" style="margin:4px 0 10px">Do this exercise again to see your trend line.</p>';
   var e = G.byId(list[0].ex), bw = e && e.bodyweight;
-  var pts = list.slice(-20).map(function (s) { return bw ? s.totalReps : s.weight; });
+  var pts = list.slice(-20).map(function (s) { return bw ? s.totalReps : Math.round(convertWeight(s.weight,s.unit,ST.units)*10)/10; });
   var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts); if (hi === lo) { hi += 1; lo -= 1; }
-  var Wd = 320, Ht = 130, pad = 14;
+  var Wd = 320, Ht = 130, pad = 24;
   var xy = pts.map(function (v, i) { return [pad + i * (Wd - 2 * pad) / (pts.length - 1), Ht - pad - (v - lo) / (hi - lo) * (Ht - 2 * pad)]; });
   var path = xy.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
-  var dots = xy.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="#EEEAE2"/>'; }).join('');
+  var dots = xy.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="#f2f5ef"/>'; }).join('');
   return '<svg class="chart" viewBox="0 0 ' + Wd + ' ' + Ht + '" role="img" aria-label="' + (bw ? 'Reps' : 'Weight') + ' over time"><line x1="' + pad + '" x2="' + (Wd - pad) + '" y1="' + (Ht - pad) + '" y2="' + (Ht - pad) + '" stroke="rgba(238,234,226,.12)"/><path d="' + path + '" fill="none" stroke="#3FAE5A" stroke-width="3" stroke-linejoin="round"/>' + dots +
-    '<text x="' + (Wd - pad) + '" y="' + (xy[xy.length - 1][1] - 10).toFixed(1) + '" fill="#EEEAE2" font-size="13" text-anchor="end" font-family="Archivo">' + pts[pts.length - 1] + (bw ? ' reps' : ' ' + list[list.length - 1].unit) + '</text></svg>';
+    '<text x="' + (Wd - pad) + '" y="' + (xy[xy.length - 1][1] - 10).toFixed(1) + '" fill="#f2f5ef" font-size="13" text-anchor="end" font-family="Archivo">' + pts[pts.length - 1] + (bw ? ' reps' : ' ' + ST.units) + '</text></svg>';
 }
 $('export-btn').onclick = function () {
   if (!DB.sessions.length) { toast('Nothing to export yet.'); return; }
-  var rows = [['date', 'exercise', 'weight', 'unit', 'set', 'reps', 'partials', 'failed', 'max_slowdown_pct', 'avg_side_gap_pct']];
+  var rows = [['date', 'exercise', 'weight', 'unit', 'set', 'reps', 'partials', 'failed', 'max_slowdown_pct', 'avg_side_gap_pct', 'source']];
   DB.sessions.forEach(function (s) {
     var e = G.byId(s.ex);
-    s.sets.forEach(function (x, i) { rows.push([new Date(s.date).toISOString(), e ? e.name : s.ex, s.weight, s.unit, i + 1, x.reps, x.partials, x.failed, Math.round(x.maxLoss * 100), x.avgAsym === null ? '' : Math.round(x.avgAsym)]); });
+    s.sets.forEach(function (x, i) { rows.push([new Date(s.date).toISOString(), e ? e.name : s.ex, s.weight, s.unit, i + 1, x.reps, s.manual ? '' : x.partials, s.manual ? '' : x.failed, s.manual ? '' : Math.round(x.maxLoss * 100), x.avgAsym === null ? '' : Math.round(x.avgAsym), s.manual ? 'manual' : 'camera']); });
   });
   var csv = rows.map(function (r) { return r.map(function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'gymos-history.csv'; a.click();
@@ -1416,27 +1642,26 @@ function renderSettings() {
   $('settings-body').querySelectorAll('.seg').forEach(function (s) {
     s.querySelectorAll('button').forEach(function (b) {
       b.onclick = function () {
-        var k = s.dataset.key, old = ST[k];
-        ST[k] = b.dataset.v; save();
-        if (k === 'units' && old !== ST.units) convertPlans(old, ST.units);
+        var k = s.dataset.key;
+        ST[k] = b.dataset.v; if (k === 'camera') { Cam.choice = ''; Cam.mirror = null; } save();
         s.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
       };
     });
   });
   var vs = $('voice-sel'); if (vs) vs.onchange = function () { ST.voiceName = vs.value; save(); Voice.repick(); Voice.unlock(); Voice.say('This is my voice.', 0); };
   $('reset-cal').onclick = function () { confirmBox('Reset learned ranges?', 'Spotter will ask for two warm-up reps next time you do each exercise.', 'Reset', function () { DB.calib = {}; save(); renderSettings(); toast('Ranges reset.'); }); };
-  $('wipe').onclick = function () { confirmBox('Delete all history?', 'This removes every workout saved on this phone. It cannot be undone.', 'Delete', function () { DB.sessions = []; DB.plans = {}; save(); renderSettings(); toast('History deleted.'); }); };
+  $('wipe').onclick = function () { confirmBox('Delete all history?', 'This removes every workout saved on this phone. It cannot be undone.', 'Delete', function () { DB.sessions = []; DB.plans = {}; routines.clearProgress(); save(); renderSettings(); toast('History deleted.'); }); };
   $('replay-ob').onclick = function () { startOnboard(); };
 }
-function convertPlans() { /* weights live with each session's own unit; setup recomputes from units */ }
+function convertWeight(w, from, to) { return from === to ? w : from === 'lb' ? w * 0.45359237 : w / 0.45359237; }
 
 // ═══════════════════════════════════════════════════════════════
 // QR CODE FOR A MACHINE
 // ═══════════════════════════════════════════════════════════════
+function baseUrl() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
 function planUrl() {
   var p = W.plan, ex = W.ex;
-  var q = '?ex=' + ex.id + '&s=' + p.sets + '&r=' + p.reps + (ex.bodyweight ? '' : '&w=' + p.weight + '&u=' + ST.units) + '&rest=' + p.rest;
-  return location.origin + location.pathname.replace(/index\.html$/, '') + q;
+  return baseUrl() + '?ex=' + ex.id + '&s=' + p.sets + '&r=' + p.reps + (ex.bodyweight ? '' : '&w=' + p.weight + '&u=' + ST.units) + '&rest=' + p.rest;
 }
 function loadQRLib() {
   if (window.qrcode) return Promise.resolve();
@@ -1446,35 +1671,59 @@ function loadQRLib() {
     s.onload = res; s.onerror = rej; document.head.appendChild(s);
   });
 }
-$('qr-btn').onclick = function () {
-  var url = planUrl(), ex = W.ex, p = W.plan;
-  $('qr-name').textContent = ex.name;
-  $('qr-plan').textContent = p.sets + ' × ' + p.reps + (ex.bodyweight ? '' : ' at ' + fmtW(p.weight)) + ' · rest ' + p.rest + 's';
+$('qr-btn').onclick = () => openQR();
+$('sticker').onclick = () => openQR();
+$('exact-plan').onclick = () => openQR(null, null, true);
+function openQR(routine, hash, exact) {
+  const ex = W.ex, p = W.plan;
+  const url = routine ? baseUrl() + hash : exact ? planUrl() : baseUrl() + '?ex=' + ex.id;
+  $('qr').querySelector('[data-go]').dataset.go = routine ? 'routines' : 'setup';
+  $('all-labels').style.display = routine || exact ? 'none' : '';
+  $('qr-title').textContent = routine ? 'Share routine' : 'Machine QR code';
+  $('qr-options').style.display = routine ? 'none' : '';
+  $('qr-card').classList.toggle('routine', !!routine);
+  $('sticker').setAttribute('aria-pressed', !exact);
+  $('exact-plan').setAttribute('aria-pressed', !!exact);
+  $('qr-desc').textContent = routine ? 'Shares the names, exercises, sets, reps and rest. Weights and results stay private.' :
+    exact ? 'Includes your targets, rest and weight. Share only with someone who should see those numbers.' :
+    'Exercise only. Print at actual size and test the scan. Ask the gym before placing a label. Keep instructions and warnings visible.';
+  $('qr-name').textContent = routine ? routine.name : ex.name;
+  $('qr-plan').textContent = routine ? [routine.by, routine.steps.length + ' exercises'].filter(Boolean).join(' · ') :
+    exact ? p.sets + ' × ' + p.reps + (ex.bodyweight ? '' : ' at ' + fmtW(p.weight)) + ' · rest ' + p.rest + 's' :
+    ex.view === 'front' ? 'Face the camera' : 'Side view';
   $('qr-link').textContent = url;
-  $('qr-img').innerHTML = '<div class="faint small">Making the code…</div>';
+  $('qr-img').innerHTML = '<div class="small">Making the code…</div>';
+  $('qr-print').disabled = true;
+  $('qr-share').style.display = navigator.share ? '' : 'none';
+  $('qr-share').onclick = () => navigator.share({ title: 'Sentinel Spotter · ' + $('qr-name').textContent, url }).catch(() => {});
+  $('qr-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); toast('Link copied.'); }
+    catch { toast('Select and copy the link above.'); }
+  };
   show('qr');
+  $('qr').querySelector('.sheet-body').scrollTop = 0;
   loadQRLib().then(function () {
-    var qr = window.qrcode(0, 'M'); qr.addData(url); qr.make();
-    $('qr-img').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-  }).catch(function () { $('qr-img').innerHTML = '<div class="small" style="color:#444">Connect to the internet to make the code. The link below works too.</div>'; });
-};
-$('qr-print').onclick = function () { window.print(); };
-$('qr-share').onclick = function () {
-  var url = planUrl();
-  if (navigator.share) navigator.share({ title: 'Sentinel Spotter · ' + W.ex.name, url: url }).catch(function () {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied.'); });
-};
+    if ($('qr-link').textContent !== url) return;
+    const qr = window.qrcode(0, 'M');
+    qr.addData(url); qr.make();
+    $('qr-img').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true });
+    $('qr-print').disabled = false;
+  }).catch(function () {
+    if ($('qr-link').textContent === url) $('qr-img').textContent = 'QR unavailable. Try the link below.';
+  });
+}
+$('qr-print').onclick = () => window.print();
 
 // ═══════════════════════════════════════════════════════════════
 // ONBOARDING
 // ═══════════════════════════════════════════════════════════════
 var OB = [
-  { h: 'Prop it. Lift.', p: 'Lean your phone on a bottle or bench, 6 to 8 feet away. No straps, no sensors, nothing to wear.',
-    art: '<svg viewBox="0 0 300 220" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="196" x2="290" y2="196" stroke="#323941" stroke-width="4"/><rect x="34" y="120" width="40" height="72" rx="7" stroke="#EEEAE2" stroke-width="4" transform="rotate(-12 54 156)"/><rect x="80" y="150" width="22" height="46" rx="6" stroke="#6E767F" stroke-width="4"/><path d="M118 156 L170 120 M118 172 L190 156" stroke="#3D7BD9" stroke-width="3" stroke-dasharray="6 7"/><circle cx="222" cy="52" r="15" stroke="#EEEAE2" stroke-width="5"/><path d="M222 70 v62 M222 132 l-18 60 M222 132 l18 60 M222 86 l-26 26 l20 -30 M222 86 l26 26 l-20 -30" stroke="#EEEAE2" stroke-width="5"/></svg>' },
+  { h: 'Prop it. Lift.', p: 'Use a stable phone stand or webcam. Check the frame before lifting, or log your sets without a camera.',
+    art: '<svg viewBox="0 0 300 220" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="196" x2="290" y2="196" stroke="#314041" stroke-width="4"/><rect x="34" y="120" width="40" height="72" rx="7" stroke="#f2f5ef" stroke-width="4" transform="rotate(-12 54 156)"/><rect x="80" y="150" width="22" height="46" rx="6" stroke="#a1b1af" stroke-width="4"/><path d="M118 156 L170 120 M118 172 L190 156" stroke="#7dc4ff" stroke-width="3" stroke-dasharray="6 7"/><circle cx="222" cy="52" r="15" stroke="#f2f5ef" stroke-width="5"/><path d="M222 70 v62 M222 132 l-18 60 M222 132 l18 60 M222 86 l-26 26 l20 -30 M222 86 l26 26 l-20 -30" stroke="#f2f5ef" stroke-width="5"/></svg>' },
   { h: 'It counts. It watches.', p: 'Every rep counted out loud. Half reps don\'t count. A lagging side gets called out the moment it shows up.',
-    art: '<svg viewBox="0 0 300 220"><text x="20" y="190" fill="#EEEAE2" font-family="Big Shoulders Display, sans-serif" font-weight="900" font-size="210">7</text><g fill="#A9AFB6"><rect x="170" y="120" width="16" height="70" rx="3"/><rect x="194" y="118" width="16" height="72" rx="3"/><rect x="218" y="124" width="16" height="66" rx="3"/><rect x="242" y="142" width="16" height="48" rx="3" fill="#F2C230"/><rect x="266" y="160" width="16" height="30" rx="3" fill="#E0393E"/></g></svg>' },
-  { h: 'It knows when you\'re slowing.', p: 'Spotter times how fast the weight moves up. When the bar slows, you\'re close to your limit, and it tells you. That\'s what a good spotter does.',
-    art: '<svg viewBox="0 0 300 220" fill="none" stroke-linecap="round"><path d="M20 60 C 90 62, 150 70, 190 100 S 260 170, 284 190" stroke="#EEEAE2" stroke-width="6"/><circle cx="190" cy="100" r="9" fill="#F2C230"/><circle cx="262" cy="172" r="9" fill="#E0393E"/><text x="20" y="40" fill="#A9AFB6" font-family="Archivo, sans-serif" font-size="18">bar speed</text><text x="196" y="88" fill="#F2C230" font-family="Archivo, sans-serif" font-size="17">a couple left</text></svg>' }
+    art: '<svg viewBox="0 0 300 220"><text x="20" y="190" fill="#f2f5ef" font-family="Big Shoulders Display, sans-serif" font-weight="900" font-size="210">7</text><g fill="#bbcac7"><rect x="170" y="120" width="16" height="70" rx="3"/><rect x="194" y="118" width="16" height="72" rx="3"/><rect x="218" y="124" width="16" height="66" rx="3"/><rect x="242" y="142" width="16" height="48" rx="3" fill="#F2C230"/><rect x="266" y="160" width="16" height="30" rx="3" fill="#E0393E"/></g></svg>' },
+  { h: 'It knows when you\'re slowing.', p: 'Spotter times how fast the weight moves up. It calls out changes in your pace. You decide when to stop.',
+    art: '<svg viewBox="0 0 300 220" fill="none" stroke-linecap="round"><path d="M20 60 C 90 62, 150 70, 190 100 S 260 170, 284 190" stroke="#f2f5ef" stroke-width="6"/><circle cx="190" cy="100" r="9" fill="#F2C230"/><circle cx="262" cy="172" r="9" fill="#E0393E"/><text x="20" y="40" fill="#bbcac7" font-family="Archivo, sans-serif" font-size="18">bar speed</text><text x="196" y="88" fill="#F2C230" font-family="Archivo, sans-serif" font-size="17">a couple left</text></svg>' }
 ];
 var obI = 0;
 function startOnboard() { obI = 0; renderOb(); show('onboard'); }
@@ -1495,24 +1744,25 @@ $('ob-skip').onclick = function () { obDone(); show('home'); };
 function boot() {
   var q = new URLSearchParams(location.search);
   var exId = q.get('ex') || q.get('exercise');
-  var legacy = { 'dumbbell-curl': 'curl' };
-  if (exId && legacy[exId]) exId = legacy[exId];
-  if (exId && G.byId(exId)) {
+  if (exId === 'dumbbell-curl') exId = 'curl';
+  if (location.hash.startsWith('#r1=')) {
+    routines.importLink(location.hash);
+    history.replaceState(null,'',location.pathname);
+  } else if (exId && G.byId(exId)) {
     var u = q.get('u');
     if (u === 'lb' || u === 'kg') { ST.units = u; save(); }
-    setupFromQR = true;
+    setupFromQR = q.has('s') || q.has('sets') || q.has('w') || q.has('weight') ? 'plan' : 'sticker';
     renderHome();
-    openSetup(exId, { sets: parseInt(q.get('s') || q.get('sets'), 10), reps: parseInt(q.get('r') || q.get('reps'), 10),
-      weight: parseFloat(q.get('w') || q.get('weight')), rest: parseInt(q.get('rest'), 10) });
+    const number = v => v && v.trim() ? Number(v) : undefined;
+    openSetup(exId, { sets:number(q.get('s') || q.get('sets')), reps:number(q.get('r') || q.get('reps')),
+      weight:number(q.get('w') || q.get('weight')), rest:number(q.get('rest')) });
     history.replaceState(null, '', location.pathname);
   } else if (q.get('demo') !== null) { renderHome(); startDemoWorkout(); }
   else if (!DB.onboarded) { renderHome(); startOnboard(); }
   else show('home');
-  // Warm the pose model in the background so set 1 starts fast
-  if ('requestIdleCallback' in window && DB.onboarded && navigator.onLine !== false) requestIdleCallback(function () { if (!W.demo) loadPose().catch(function () {}); }, { timeout: 5000 });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 }
-// Test hooks: tests/ui.test.mjs feeds simulated poses through the real camera path
+// Test hooks: tests/ui-flow.mjs feeds simulated poses through the real camera path
 window.Spotter = { W: W, DB: DB, show: show, startDemoWorkout: startDemoWorkout, feed: function (f) { processFrame(f); } };
 boot();
 })();

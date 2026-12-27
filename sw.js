@@ -1,9 +1,9 @@
 /* Sentinel Spotter service worker — makes the app work offline after the first visit.
  * App files: network first, so updates arrive as soon as you're online.
  * Pinned libraries, pose models and fonts: cache first, they never change. */
-var APP = 'spotter-app-v5.1';
+var APP = 'spotter-app-v5.2';
 var LIB = 'gymos-lib-v1'; // unchanged on purpose: keeps already-downloaded pose models
-var SHELL = ['./', 'index.html', 'engine.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+var SHELL = ['./', 'index.html', 'engine.js', 'routines.js', 'plates.svg', 'training.css', 'icons/maskable-512.png', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 var LIB_HOSTS = ['cdn.jsdelivr.net', 'storage.googleapis.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 
 self.addEventListener('install', function (e) {
@@ -11,7 +11,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== APP && k !== LIB; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.startsWith('spotter-app-') && k !== APP; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
@@ -26,12 +26,12 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
-  if (url.origin === self.location.origin) {
+  if (url.href.startsWith(self.registration.scope) && !url.pathname.includes('/legacy/')) {
     e.respondWith(fetch(req).then(function (res) {
-      if (res.ok) { var copy = res.clone(); caches.open(APP).then(function (c) { c.put(req, copy); }); }
+      if (res.ok) { var copy = res.clone(); caches.open(APP).then(function (c) { return c.put(req.mode === 'navigate' ? url.origin + url.pathname : req, copy); }).catch(function () {}); }
       return res;
     }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match('index.html'); });
+      return caches.open(APP).then(c => c.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? c.match('index.html') : Response.error())));
     }));
   }
 });

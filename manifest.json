@@ -5,9 +5,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#1E2227",
-  "theme_color": "#1E2227",
+  "orientation": "any",
+  "background_color": "#101718",
+  "theme_color": "#101718",
   "categories": [
     "health",
     "fitness",
