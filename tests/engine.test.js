@@ -198,5 +198,18 @@ test('second rough session in a row at the same weight → deload', () => {
   ok(r.weight < 225 && r.weight % 10 === 5, 'got ' + r.weight);
 });
 
+test('ending after one of three planned sets does not earn an increase', () => {
+  const r = G.recommend(curl, 'lb', 30, 10, [{ reps: 10, maxLoss: 0.1 }], null, null, 3);
+  eq(r.delta, 0);
+  ok(r.note.includes('early'));
+});
+test('a stall in an earlier set still prevents an increase', () => {
+  eq(G.recommend(curl, 'lb', 30, 10, [{ reps: 10, stalls: 1 }, { reps: 10 }], null, null, 2).delta, 0);
+});
+test('only exercise IDs resolve', () => {
+  eq(G.byId('constructor'), undefined);
+  eq(G.byId('__proto__'), undefined);
+});
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
